@@ -119,9 +119,9 @@ class Jarvis(CmdInterpreter, object):
 
     def parse_input(self, data):
         """This method gets the data and assigns it to an action"""
-        data = data.lower()
+        normalized_data = data.lower()
         # say command is better if data has punctuation marks
-        if "say" not in data:
+        if "say" not in normalized_data:
             data = data.replace("?", "")
             data = data.replace("!", "")
             data = data.replace(",", "")
@@ -129,9 +129,10 @@ class Jarvis(CmdInterpreter, object):
             # input sanitisation to not mess up urls / numbers
             data = self.regex_dot.sub("", data)
 
+        normalized_data = data.lower()
         # Check if Jarvis has a fixed response to this data
-        if data in self.fixed_responses:
-            output = self.fixed_responses[data]
+        if normalized_data in self.fixed_responses:
+            output = self.fixed_responses[normalized_data]
         else:
             # if it doesn't have a fixed response, look if the data corresponds
             # to an action
@@ -157,17 +158,17 @@ class Jarvis(CmdInterpreter, object):
 
         # check word by word if exists an action with the same name
         for action in actions:
-            words_remaining = data.split()
+            words_remaining = words.copy()
             for word in words:
                 words_remaining.remove(word)
                 # For the 'near' keyword, the words before 'near' are also needed
-                if word == "near":
-                    initial_words = words[:words.index('near')]
-                    output = word + " " +\
+                if word.lower() == "near":
+                    initial_words = words[:words.index(word)]
+                    output = word.lower() + " " +\
                         " ".join(initial_words + ["|"] + words_remaining)
-                elif word == action:  # command name exists
+                elif word.lower() == action:  # command name exists
                     action_found = True
-                    output = word + " " + " ".join(words_remaining)
+                    output = word.lower() + " " + " ".join(words_remaining)
                     break
             if action_found:
                 break
