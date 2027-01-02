@@ -1,11 +1,19 @@
 import os
 import csv
+from functools import lru_cache
 from decimal import Decimal
 from forex_python.bitcoin import BtcConverter
 from forex_python.converter import CurrencyRates
 from plugin import plugin, require
 
 FILE_PATH = os.path.abspath(os.path.dirname(__file__))
+
+
+@lru_cache(maxsize=1)
+def _find_currencies():
+    with open(os.path.join(FILE_PATH, "../data/currencies.csv"), mode='r') as infile:
+        reader = csv.reader(infile)
+        return {r.upper(): row[2] for row in reader for r in row[0:3]}
 
 
 @require(network=True)
@@ -48,11 +56,7 @@ class Currencyconv():
         """
         find_currency creates a dict with the inputs that forex-python accepts
         """
-
-        with open(os.path.join(FILE_PATH, "../data/currencies.csv"), mode='r') as infile:
-            reader = csv.reader(infile)
-            mydict = {r.upper(): row[2] for row in reader for r in row[0:3]}
-        return mydict
+        return _find_currencies()
 
     def get_currency(self, jarvis, prompt, currencies):
         """
